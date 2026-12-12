@@ -1,19 +1,18 @@
-# Stage 1: Build
-FROM maven:3.9-eclipse-temurin-25 AS builder
-WORKDIR /app
+# Stage 1: Download application dependencies
+FROM eclipse-temurin:25-jdk-alpine AS dependencies
+RUN apk add --no-cache maven
+WORKDIR /build
 COPY pom.xml .
-RUN mvn dependency:go-offline -q
+RUN mvn dependency:go-offline
+
+# Stage 2: Build
+FROM dependencies AS builder
 COPY src ./src
-RUN mvn package -DskipTests -q
+RUN mvn clean package -DskipTests
 
-# Stage 2: Runtime
-FROM eclipse-temurin:25-jdk AS runtime
-
-# curl: necesario para health checks en Docker Compose y Kubernetes
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
-
+# Stage 3: Run the application
+FROM eclipse-temurin:25-jre-alpine AS runtime
 WORKDIR /app
-COPY --from=builder /app/target/*.jar app.jar
+COPY --from=builder /build/target/*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:+UseZGC", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:+UseContainerSupport","-XX:MaxRAMPercentage=75.0", "-XX:+UseZGC", "-jar", "app.jar"]
