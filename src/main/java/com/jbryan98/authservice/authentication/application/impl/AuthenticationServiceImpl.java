@@ -67,12 +67,13 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public RefreshTokenResult refreshToken(String refreshToken) {
-        var verifiedToken = refreshTokenService.verify(refreshToken);
-        var user = verifiedToken.getUser();
+        var oldRefreshToken = refreshTokenService.verify(refreshToken);
+        var newRefreshToken = refreshTokenService.rotate(oldRefreshToken);
+        var user = newRefreshToken.getUser();
         var claims = new HashMap<String, Object>();
         claims.put("username", user.getUsername());
         var jwtToken = jwtService.generateToken(claims, user);
-        return new RefreshTokenResult(refreshToken, TokenResponse.bearer(jwtToken));
+        return new RefreshTokenResult(newRefreshToken.getToken(), TokenResponse.bearer(jwtToken));
     }
 
     @Override
