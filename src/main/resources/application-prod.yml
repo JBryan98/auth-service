@@ -1,8 +1,14 @@
 spring:
+  cloud:
+    azure:
+      keyvault:
+        secret:
+          property-sources[0]:
+            endpoint: ${AZURE_KEY_VAULT_URI}
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: ${DB-URL}
+    username: ${DB-USERNAME}
+    password: ${DB-PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     database: mysql
@@ -18,7 +24,7 @@ application:
       cookie-path: ${REFRESH_TOKEN_COOKIE_PATH}
       cookie-domain: ${REFRESH_TOKEN_COOKIE_DOMAIN}
     jwt:
-      secret-key: ${JWT_SECRET_KEY}
+      secret-key: ${JWT-SECRET-KEY}
       expiration: ${JWT_EXPIRATION}
     cors:
       allowed-origins: ${CORS_ALLOWED_ORIGINS}
